@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>名古屋・熱海 浪漫花火の旅</title>
+    <!-- 引入日式極簡字體與 Google Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+JP:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #F9F9F6;       /* 日式和紙白 */
+            --card-bg: #FFFFFF;
+            --text-main: #2C2C2C;      /* 墨黑 */
+            --text-sub: #7A7A7A;       /* 暮灰 */
+            --accent: #A93D3D;         /* 胭脂紅 / 祭典感 */
+            --accent-green: #3D6A54;   /* 苔綠 / 交通 */
+            --accent-blue: #3A6284;    /* 露草藍 / 航班天氣 */
+            --border-color: #EAEAEA;
+            --tag-food: #FFF2F2;
+            --tag-food-text: #A93D3D;
+            --tag-shop: #F0F5F2;
+            --tag-shop-text: #3D6A54;
+            --tag-info: #F0F4F8;
+            --tag-info-text: #3A6284;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding-bottom: 90px; /* 為底部導航留空間 */
+        }
+
+        /* 頂部 Header */
+        header {
+            background-color: var(--card-bg);
+            padding: 24px 20px 16px;
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        header h1 {
+            font-family: 'Noto Serif JP', serif;
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+        header p {
+            font-size: 13px;
+            color: var(--text-sub);
+            margin-top: 4px;
+        }
+
+        /* 主容器 */
+        .container {
+            padding: 16px;
+            max-width: 500px; /* 模擬手機原生視覺線 */
+            margin: 0 auto;
+        }
+
+        /* 區塊隱藏/顯示 */
+        .page {
+            display: none;
+        }
+        .page.active {
+            display: block;
+        }
+
+        /* 天氣預報列 */
+        .weather-bar {
+            background: linear-gradient(135deg, #E6EFF6, #F0F4F8);
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            color: var(--accent-blue);
+            font-weight: 500;
+        }
+        .weather-info {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* 日期大標 */
+        .date-header {
+            font-family: 'Noto Serif JP', serif;
+            font-size: 18px;
+            font-weight: 700;
+            margin: 24px 0 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #1A1A1A;
+        }
+        .date-header span {
+            font-size: 12px;
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: var(--text-main);
+            color: #FFF;
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+
+        /* 卡片設計基本款 */
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            padding: 18px;
+            margin-bottom: 14px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+            border: 1px solid var(--border-color);
+            position: relative;
+        }
+
+        /* 分類卡片邊條 */
+        .card-spot { border-left: 4px solid var(--accent); }
+        .card-food { border-left: 4px solid #D4A373; }
+        .card-traffic { border-left: 4px solid var(--accent-green); }
+
+        /* 卡片內容樣式 */
+        .card-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: var(--text-sub);
+            margin-bottom: 8px;
+        }
+        .card-type-tag {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-weight: 500;
+        }
+        .card-spot .card-type-tag { color: var(--accent); }
+        .card-food .card-type-tag { color: #D4A373; }
+        .card-traffic .card-type-tag { color: var(--accent-green); }
+
+        .card-title {
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 8px;
+        }
+
+        .card-desc {
+            font-size: 14px;
+            color: #4A4A4A;
+            margin-bottom: 12px;
+        }
+
+        /* 導遊職責：精緻彩色標籤 */
+        .highlight-box {
+            background-color: #FAFBF9;
+            border-radius: 8px;
+            padding: 10px 12px;
+            margin-top: 10px;
+            font-size: 13px;
+        }
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 700;
+            margin-right: 6px;
+            margin-bottom: 4px;
+            vertical-align: middle;
+        }
+        .badge-food { background-color: var(--tag-food); color: var(--tag-food-text); }
+        .badge-shop { background-color: var(--tag-shop); color: var(--tag-shop-text); }
+        .badge-info { background-color: var(--tag-info); color: var(--tag-info-text); }
+
+        /* 原生感自駕導航按鈕 */
+        .nav-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            background-color: var(--text-main);
+            color: #FFF;
+            padding: 10px 16px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            width: 100%;
+            margin-top: 12px;
+            transition: background-color 0.2s;
+        }
+        .nav-btn:active {
+            background-color: #555;
+        }
+
+        /* 工具箱區塊專用樣式 */
+        .tool-section {
+            margin-bottom: 20px;
+        }
+        .tool-section h3 {
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        .info-block {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 12px;
+        }
+        .info-block label {
+            font-size: 11px;
+            color: var(--text-sub);
+            display: block;
+        }
+        .info-block p {
+            font-size: 14px;
+            font-weight: 500;
+            margin-top: 2px;
+        }
+
+        /* 記帳表格設計 */
+        .budget-table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            font-size: 13px;
+        }
+        .budget-table th, .budget-table td {
+            padding: 12px;
+            text-align: left;
+        }
+        .budget-table th {
+            background-color: #F4F4F0;
+            color: var(--text-main);
+            font-weight: 500;
+        }
+        .budget-table tr:not(:last-child) {
+            border-bottom: 1px solid var(--border-color);
+        }
+        .total-row {
+            font-weight: 700;
+            background-color: #FFFDF0;
+            color: var(--accent);
+        }
+
+        /* 底部原生導航列 */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 0 calc(8px + env(safe-area-inset-bottom)); /* 支援 iPhone 底部安全區 */
+            z-index: 1000;
+        }
+        .nav-item {
+            background: none;
+            border: none;
+            color: var(--text-sub);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 10px;
+            font-family: inherit;
+            width: 20%;
+            cursor: pointer;
+        }
+        .nav-item .material-icons-round {
+            font-size: 24px;
+            margin-bottom: 2px;
+        }
+        .nav-item.active {
+            color: var(--accent);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 頂部 Header -->
+    <header>
+        <h1 id="header-title">浪漫花火巡禮</h1>
+        <p id="header-subtitle">2026 夏日・雙人初花火盛宴</p>
+    </header>
+
+    <div class="container">
+        
+        <!-- ================= PAGE 1: 行程頁面 ================= -->
+        <div id="page-schedule" class="page active">
+            
+            <!-- 天氣預報列 -->
+            <div class="weather-bar">
+                <span class="weather-info"><span class="material-icons-round">wb_twilight</span>名古屋市</span>
+                <span>即時預報：26°C ｜ ☀️ 晴朗微風</span>
+            </div>
+
+            <!-- DAY 1 -->
+            <div class="date-header">
+                7月18日 <span>DAY 1</span>
+            </div>
+
+            <!-- 卡片 1: 景點 -->
+            <div class="card card-spot">
+                <div class="card-meta">
+                    <span class="card-type-tag"><span class="material-icons-round">place</span>景點巡禮</span>
+                    <span>14:30</span>
+                </div>
+                <div class="card-title">別小江神社</div>
+                <div class="card-desc">全愛知縣最上相的網美神社天花板，以隨季節更換的夢幻天井裝飾與極高顏值御守著稱。</div>
+                
+                <div class="highlight-box">
+                    <div><span class="badge badge-shop">必買伴手禮</span><strong>幸福蕾絲御守</strong> (絕美全透明蕾絲袋設計)</div>
+                    <div style="margin-top: 4px;"><span class="badge badge-shop">獨家自留</span><strong>印度刺繡麗守</strong> (每一款花紋皆獨一無二)</div>
+                </div>
+                
+                <a href="https://www.google.com/maps/search/?api=1&query=別小江神社" target="_blank" class="nav-btn">
+                    <span class="material-icons-round">navigation</span>開啟 Google Maps 導航
+                </a>
+            </div>
+
+            <!-- 卡片 2: 餐廳 -->
+            <div class="card card-food">
+                <div class="card-meta">
+                    <span class="card-type-tag"><span class="material-icons-round">restaurant</span>日式美食</span>
+                    <span>18:00</span>
+                </div>
+                <div class="card-title">熱田蓬萊軒 (神宮店)</div>
+                <div class="card-desc">傳承百年的名古屋正宗鰻魚飯老店，體驗最傳統的「鰻魚飯三吃」。</div>
+                
+                <div class="highlight-box">
+                    <div><span class="badge badge-food">必點菜單</span><strong>ひつまぶし (鰻魚飯三吃)</strong></div>
+                    <div style="margin-top: 4px;"><span class="badge badge-info">攻略提示</span>不提供線上預約，必須先去現場登記領取號碼牌。</div>
+                </div>
+
+                <a href="https://www.google.com/maps/search/?api=1&query=熱田蓬萊軒神宮店" target="_blank" class="nav-btn">
+                    <span class="material-icons-round">navigation</span>導航至餐廳
+                </a>
+            </div>
+
+            <!-- 天氣預報列 (DAY 2) -->
+            <div class="weather-bar" style="margin-top: 30px;">
+                <span class="weather-info"><span class="material-icons-round">water</span>靜岡縣熱海市</span>
+                <span>花火當日預報：25°C ｜ 🎆 夜間無雲・極佳</span>
+            </div>
+
+            <!-- DAY 2 -->
+            <div class="date-header">
+                7月20日 <span>DAY 2</span>
+            </div>
+
+            <!-- 卡片 3: 交通 -->
+            <div class="card card-traffic">
+                <div class="card-meta">
+                    <span class="card-type-tag"><span class="material-icons-round">train</span>城際交通</span>
+                    <span>14:00</span>
+                </div>
+                <div class="card-title">近鐵特急 (名古屋 ➡️ 熱海)</div>
+                <div class="card-desc">雙人浪漫花火直達列車，沿途可悠閒欣賞伊勢灣與平野交織的經典鐵道海景。</div>
+                <a href="https://www.google.com/maps/search/?api=1&query=近鉄名古屋駅" target="_blank" class="nav-btn">
+                    <span class="material-icons-round">navigation</span>導航至 近鐵名古屋站
+                </a>
+            </div>
+
+            <!-- 卡片 4: 重頭戲景點 -->
+            <div class="card card-spot" style="background-color: #FFFDFB; border: 1px solid var(--accent);">
+                <div class="card-meta">
+                    <span class="card-type-tag" style="color: var(--accent);"><span class="material-icons-round">celebration</span>年度盛事</span>
+                    <span>20:15 - 20:40</span>
+                </div>
+                <div class="card-title">熱海海上花火大會 🎆</div>
+                <div class="card-desc">情侶初次賞煙火的終極天花板。三面環山的特殊地形帶來如天然音響般的震撼回音，壓軸的「空中尼加拉瀑布」將點亮整個太平洋海面。</div>
+                
+                <div class="highlight-box" style="border: 1px dashed var(--accent);">
+                    <div><span class="badge badge-info">重要預約代號</span>飯店保證觀賞地墊兌換碼：<strong>HR-2026-7790</strong></div>
+                    <div style="margin-top: 6px;"><span class="badge badge-food">必吃老街美食</span><strong>熱海布丁(經典焦糖)</strong>、<strong>赤福冰</strong></div>
+                    <div style="margin-top: 4px;"><span class="badge badge-info">觀賞戰略</span>2026夏季一般無有料席，憑飯店發放的專用シート(地墊)於19:00後進駐親水公園特定專區。</div>
+                </div>
+
+                <a href="https://www.google.com/maps/search/?api=1&query=熱海親水公園" target="_blank" class="nav-btn" style="background-color: var(--accent);">
+                    <span class="material-icons-round">navigation</span>導航至親水公園會場
+                </a>
+            </div>
+
+        </div>
+
+        <!-- ================= PAGE 2: 工具箱頁面 ================= -->
+        <div id="page-tools" class="page">
+            
+            <!-- 航班與住宿 -->
+            <div class="tool-section">
+                <h3><span class="material-icons-round">flight_takeoff</span> 航班與重要住宿</h3>
+                <div class="info-grid">
+                    <div class="info-block">
+                        <label>去程航班 (NGO)</label>
+                        <p>星宇 JX830</p>
+                        <span style="font-size: 12px; color: var(--accent-blue);">08:30 起飛</span>
+                    </div>
+                    <div class="info-block">
+                        <label>回程航班 (NGO)</label>
+                        <p>星宇 JX831</p>
+                        <span style="font-size: 12px; color: var(--text-sub);">13:15 起飛</span>
+                    </div>
+                </div>
+                <div class="card card-spot" style="padding: 14px; margin-bottom: 0;">
+                    <label style="font-size: 11px; color: var(--text-sub);">7/20 煙火日核心住宿 (私湯保證)</label>
+                    <p style="font-size: 15px; font-weight: 700; margin-top: 2px;">熱海後樂園飯店 (AQUA SQUARE)</p>
+                    <p style="font-size: 13px; color: var(--accent); margin-top: 2px;">房型：客房內附露天風呂・正對花火灣</p>
+                </div>
+            </div>
+
+            <!-- 緊急聯絡 -->
+            <div class="tool-section" style="margin-top: 24px;">
+                <h3><span class="material-icons-round">gpp_maybe</span> 緊急聯絡電話</h3>
+                <div class="card" style="padding: 14px; border-left: 4px solid #A93D3D;">
+                    <p style="font-size: 14px; font-weight: 500;">🚨 日本緊急求助熱線：<strong>110</strong> (警察) / <strong>119</strong> (消防救護)</p>
+                    <p style="font-size: 14px; font-weight: 500; margin-top: 6px;">📞 台北駐大阪經濟文化辦事處：<strong>+81-6-6443-8481</strong></p>
+                </div>
+            </div>
+
+            <!-- 記帳與預算表 -->
+            <div class="tool-section" style="margin-top: 24px;">
+                <h3><span class="material-icons-round">account_balance_wallet</span> 旅行即時預算明細</h3>
+                <table class="budget-table">
+                    <thead>
+                        <tr>
+                            <th>項目說明</th>
+                            <th>分類</th>
+                            <th>金額 (JPY)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>近鐵特急雙人來回車票</td>
+                            <td>交通</td>
+                            <td>¥8,600</td>
+                        </tr>
+                        <tr>
+                            <td>別小江神社御守/御朱印</td>
+                            <td>購物</td>
+                            <td>¥3,500</td>
+                        </tr>
+                        <tr>
+                            <td>熱田蓬萊軒鰻魚飯雙人份</td>
+                            <td>餐飲</td>
+                            <td>¥11,000</td>
+                        </tr>
+                        <tr>
+                            <td>熱海後樂園一泊二食 (含私湯)</td>
+                            <td>住宿</td>
+                            <td>¥56,000</td>
+                        </tr>
+                        <tr class="total-row">
+                            <td>預估總花費</td>
+                            <td>統計</td>
+                            <td>¥79,100</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- 底部原生導航列 -->
+    <nav class="bottom-nav">
+        <button class="nav-item active" onclick="switchPage('schedule')">
+            <span class="material-icons-round">calendar_today</span>
+            <span>每日行程</span>
+        </button>
+        <button class="nav-item" onclick="switchPage('tools')">
+            <span class="material-icons-round">business_center</span>
+            <span>後台工具</span>
+        </button>
+    </nav>
+
+    <!-- 控制頁面切換的簡單 JS -->
+    <script>
+        function switchPage(pageId) {
+            // 切換 Active 狀態
+            document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(btn => btn.classList.remove('active'));
+            
+            if(pageId === 'schedule') {
+                document.getElementById('page-schedule').classList.add('active');
+                event.currentTarget.classList.add('active');
+                document.getElementById('header-title').innerText = '浪漫花火巡禮';
+                document.getElementById('header-subtitle').innerText = '2026 夏日・雙人初花火盛宴';
+            } else if(pageId === 'tools') {
+                document.getElementById('page-tools').classList.add('active');
+                event.currentTarget.classList.add('active');
+                document.getElementById('header-title').innerText = '旅行工具箱';
+                document.getElementById('header-subtitle').innerText = '航班、住宿、憑證與即時記帳';
+            }
+            // 讓頁面切換時自動回到頂端
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
